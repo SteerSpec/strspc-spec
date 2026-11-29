@@ -22,6 +22,9 @@ The [Rules table](docs/rules.md) describes `develop`, so it can be ahead of the 
 runs realm validation, entity lint and the lifecycle diff on pull requests, except that the
 lifecycle diff is skipped for the `develop` to `main` promotion pull request and for pushes to `main`
 ([`ci.yml`](https://github.com/SteerSpec/strspc-spec/blob/c15ce48f2120e2a1e712a8a472814c5044d212c7/.github/workflows/ci.yml)).
+An organization ruleset also requires the same checks through SteerSpec/.github's
+[`strspc-required.yml`](https://github.com/SteerSpec/.github/blob/main/.github/workflows/strspc-required.yml),
+which a pull request cannot change.
 
 ## Install
 
