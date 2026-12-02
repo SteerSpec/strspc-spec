@@ -9,8 +9,9 @@ rules:
   - source: ./rules/
     scope: global
 
-# Without ANTHROPIC_API_KEY, as on a fork pull request, the shared workflow
-# runs `strspc check --static-only` instead (SteerSpec/strspc-spec#80).
+# Only the org strspc-gate passes ANTHROPIC_API_KEY, so each change is
+# evaluated once. The local ci.yml check, and the gate on a fork pull request,
+# run `strspc check --static-only` instead (SteerSpec/strspc-spec#80).
 evaluator:
   provider: claude
 

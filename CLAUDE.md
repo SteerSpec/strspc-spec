@@ -37,8 +37,9 @@ rules are never edited, they are superseded.
 `.github/workflows/ci.yml` calls the org reusable `strspc-lint` workflow (SteerSpec/.github),
 which installs the released CLI and runs realm validation, entity lint and the lifecycle diff.
 It also calls `strspc-check`, which resolves the realm's dependencies and verifies cross-realm
-references using `.strspc/config.yaml`, and evaluates each change with the `claude` provider
-(`ANTHROPIC_API_KEY`; without it, as on a fork pull request, the run is static-only).
+references using `.strspc/config.yaml`, static-only. The org `strspc-gate` ruleset runs the
+same check with `ANTHROPIC_API_KEY` and evaluates each change with the `claude` provider
+(static-only on a fork pull request, which gets no secrets).
 Commits use Conventional Commits.
 
 ## Branching and releases
