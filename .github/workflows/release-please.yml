@@ -43,6 +43,110 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+  # rules/realm.json carries a manifest hash over the whole manifest, version
+  # included (RLMMNFST-013). release-please rewrites realm.version on its release
+  # PR without recomputing it, which `realm validate --strict` reports as RM025.
+  # These two jobs put the recomputed hash on the release PR branch after every
+  # release-please run, as release-please force-rewrites that branch each time.
+  # They run here, on push to main, never on a pull_request event, so no PR can
+  # change the code that holds the App key. The CLI runs only in the read-only
+  # job; the job holding the write token runs no CLI and receives only a hash
+  # checked against its format.
+  rehash:
+    needs: release-please
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      head: ${{ steps.pr.outputs.head }}
+      hash: ${{ steps.hash.outputs.hash }}
+    steps:
+      - name: Find the open release PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/${REPO}/pulls?state=open&base=main&head=${REPO%%/*}:release-please--branches--main" \
+            --jq '.[0].head.sha // empty')
+          echo "head=${head}" >> "$GITHUB_OUTPUT"
+          [ -n "$head" ] || echo "No open release PR: nothing to rehash."
+
+      - uses: actions/checkout@v7
+        if: steps.pr.outputs.head != ''
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          persist-credentials: false
+
+      - uses: SteerSpec/strspc-CLI/.github/actions/setup-strspc@ce10040bd4342ed524f36874a0164dc13cb9ba93  # CLI #92
+        if: steps.pr.outputs.head != ''
+        with:
+          version: ${{ vars.STRSPC_CLI_VERSION || 'latest' }}
+
+      - name: Recompute the manifest hash
+        id: hash
+        if: steps.pr.outputs.head != ''
+        run: |
+          set -euo pipefail
+          strspc realm rehash --dir rules
+          if git diff --quiet -- rules/realm.json; then
+            echo "The release PR's manifest hash is current."
+            exit 0
+          fi
+          hash=$(jq -r '.hash' rules/realm.json)
+          [[ "$hash" =~ ^blake3:[0-9a-f]{64}$ ]] || { echo "::error::unexpected hash: $hash"; exit 1; }
+          echo "hash=${hash}" >> "$GITHUB_OUTPUT"
+
+  commit-hash:
+    needs: rehash
+    if: needs.rehash.outputs.hash != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Mint a GitHub App token
+        # API commits made with the App token are GitHub-signed (required_signatures).
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          app-id: ${{ secrets.STEERSPEC_APP_ID }}
+          private-key: ${{ secrets.STEERSPEC_PRIVATE_KEY }}
+          permission-contents: write
+
+      # Rewrites only the hash line, and refuses anything but a one-line change.
+      # expectedHeadOid makes the commit fail if release-please moved the branch
+      # meanwhile; its next run rehashes again.
+      - name: Commit the hash to the release PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ needs.rehash.outputs.head }}
+          HASH: ${{ needs.rehash.outputs.hash }}
+        run: |
+          set -euo pipefail
+          [[ "$HASH" =~ ^blake3:[0-9a-f]{64}$ ]] || { echo "::error::unexpected hash: $HASH"; exit 1; }
+          gh api "repos/${REPO}/contents/rules/realm.json?ref=${HEAD_SHA}" --jq '.content' | base64 -d > old.json
+          sed -E 's/^  "hash": "blake3:[0-9a-f]{64}"(,?)$/  "hash": "'"$HASH"'"\1/' old.json > new.json
+          changed=$(diff old.json new.json | grep -c '^>' || true)
+          if [ "$changed" != "1" ]; then
+            echo "::error::expected a one-line hash change in rules/realm.json, got ${changed}"
+            diff old.json new.json || true
+            exit 1
+          fi
+          jq -n \
+            --arg repo "$REPO" \
+            --arg head "$HEAD_SHA" \
+            --arg contents "$(base64 -w0 new.json)" \
+            --arg query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }' \
+            '{query: $query, variables: {input: {
+              branch: {repositoryNameWithOwner: $repo, branchName: "release-please--branches--main"},
+              expectedHeadOid: $head,
+              message: {headline: "chore(rules): update the manifest hash for the release"},
+              fileChanges: {additions: [{path: "rules/realm.json", contents: $contents}]}
+            }}}' > payload.json
+          gh api graphql --input payload.json --jq '.data.createCommitOnBranch.commit.oid'
+
   # A job of its own: the CLI tracks the latest release, so it runs without the
   # write token the upload job holds.
   validate:
@@ -102,3 +206,19 @@ jobs:
             strspc-spec-*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # main's release commits (changelog, realm.version, manifest) never reach
+  # develop otherwise. Opens a squash-only sync PR into develop; never merges.
+  sync-back:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    # Pinned to a commit, not @v1: this job hands the workflow the App private
+    # key, and a tag can be moved.
+    uses: SteerSpec/.github/.github/workflows/sync-back.yml@45c512b1d2d0034f52db8c0efea9b64d03de2831  # v1.3.2
+    with:
+      sha: ${{ needs.release-please.outputs.sha }}
+    secrets:
+      STEERSPEC_APP_ID: ${{ secrets.STEERSPEC_APP_ID }}
+      STEERSPEC_PRIVATE_KEY: ${{ secrets.STEERSPEC_PRIVATE_KEY }}
