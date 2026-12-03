@@ -32,6 +32,10 @@ strspc diff rules --base origin/develop
 Rules start Draft (`D`) and move D → P → I one step per pull request; Published and Implemented
 rules are never edited, they are superseded.
 
+`rules/realm.json` carries a manifest hash (RLMMNFST-013) over the whole manifest. The realm
+commands keep it current; after editing `realm.json` any other way, run
+`strspc realm rehash --dir rules`, or `realm validate --strict` fails with RM025.
+
 ## CI
 
 `.github/workflows/ci.yml` calls the org reusable `strspc-lint` workflow (SteerSpec/.github),
@@ -48,6 +52,7 @@ Commits use Conventional Commits.
 PR title becomes the commit release-please reads. A `chore: promote develop to main` PR, merged
 with a merge commit, carries the bundle to `main`. release-please then opens a release PR that sets `realm.version` and `CHANGELOG.md`; merging it
 tags and publishes, and `.github/workflows/release-please.yml` attaches the rules as archives.
+The same workflow recomputes the manifest hash on the release PR, whose version bump stales it.
 
 Never bump `realm.version` by hand. PR title types set it: `feat(rules):` for adding or promoting a
 rule (minor), `fix(rules):` for correcting a Draft rule (patch), `feat(rules)!:` for a breaking

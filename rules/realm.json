@@ -12,5 +12,6 @@
       "source": "github://SteerSpec/strspc-rules@v1.29.0/rules/core"
     }
   ],
-  "rule_identifier_format": null
+  "rule_identifier_format": null,
+  "hash": "blake3:b574754057ee831e2340ad6c73d27d4b1adc7b542786a140b07ffd9ac26b4656"
 }
