@@ -216,7 +216,7 @@ jobs:
       contents: read
     # Pinned to a commit, not @v1: this job hands the workflow the App private
     # key, and a tag can be moved.
-    uses: SteerSpec/.github/.github/workflows/sync-back.yml@8a5c2a14aff0cf7e8f5ebba71990b24c9d52c1f5  # v1.4.0
+    uses: SteerSpec/.github/.github/workflows/sync-back.yml@b19a02f0811ec833b80e03d777484e5bd024adc1  # v1.7.1
     with:
       sha: ${{ needs.release-please.outputs.sha }}
     secrets:
