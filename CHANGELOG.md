@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/SteerSpec/strspc-spec/compare/v1.2.0...v1.3.0) (2026-12-16)
+
+
+### Features
+
+* **rules:** add STRSPC-007, CI fails a pull request its evaluator did not judge ([#97](https://github.com/SteerSpec/strspc-spec/issues/97)) ([d6117df](https://github.com/SteerSpec/strspc-spec/commit/d6117dfb9c20d448c713b863e961031ade9a7542))
+* **rules:** promote STRSPC-004 to Implemented ([#96](https://github.com/SteerSpec/strspc-spec/issues/96)) ([6c3ceb0](https://github.com/SteerSpec/strspc-spec/commit/6c3ceb07a380bde6abfeb9cd84ac64188c3c40c3))
+
 ## [1.2.0](https://github.com/SteerSpec/strspc-spec/compare/v1.1.0...v1.2.0) (2026-11-27)
 
 
