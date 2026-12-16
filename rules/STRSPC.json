@@ -6,9 +6,9 @@
     "description": "The SteerSpec platform: the rule format (strspc-rules), the enforcement engine (strspc-manager), the CLI, the configuration sync tool and the planned cloud service. Rules here are cross-cutting; each component owns its own realm."
   },
   "rule_set": {
-    "version": "0.8.1",
-    "timestamp": "2026-11-05T07:49:24Z",
-    "hash": "blake3:2607dded0d8cc7fa4c5ec6e0fa2bf5cc48b0ff44f260ad8fa0be8ce5e40dcbaa"
+    "version": "0.9.3",
+    "timestamp": "2026-12-16T18:44:16Z",
+    "hash": "blake3:7bdd2e8812362a269eeb8eb48f0e09e8af2ba0b23a4ab9416e675879a6b4c56b"
   },
   "rules": [
     {
@@ -41,7 +41,7 @@
     {
       "id": "STRSPC-004",
       "revision": 1,
-      "state": "P",
+      "state": "I",
       "body": "Every realm-owning repository's CI MUST validate its realm and the lifecycle of its rules on each pull request.",
       "added_by": "github:pleberre",
       "added_at": "2026-10-19",
@@ -64,7 +64,35 @@
       "added_by": "github:pleberre",
       "added_at": "2026-10-19",
       "supersedes": null
+    },
+    {
+      "id": "STRSPC-007",
+      "revision": 0,
+      "state": "D",
+      "body": "A realm-owning repository's CI MUST fail a pull request from that repository when the strspc configuration of the pull request's base revision names an evaluator and that evaluator did not judge the change.",
+      "added_by": "github:pleberre",
+      "added_at": "2026-12-16",
+      "supersedes": null
     }
   ],
-  "notes": []
+  "notes": [
+    {
+      "id": "STRSPC-007/01",
+      "rule_ref": "STRSPC-007",
+      "type": "clarification",
+      "content": "A pull request from a fork gets no secrets, so its check runs static-only; CI reports that with a warning on the pull request instead of failing it.",
+      "added_by": "github:pleberre",
+      "added_at": "2026-12-16",
+      "revision": 0
+    },
+    {
+      "id": "STRSPC-007/02",
+      "rule_ref": "STRSPC-007",
+      "type": "rationale",
+      "content": "A static-only run that passes looks the same as one that judged every rule, so a missing evaluator key would let a change that violates an Implemented rule merge unnoticed (strspc-spec#80).",
+      "added_by": "github:pleberre",
+      "added_at": "2026-12-16",
+      "revision": 0
+    }
+  ]
 }

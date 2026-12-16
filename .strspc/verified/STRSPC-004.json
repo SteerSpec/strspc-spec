@@ -1,0 +1,8 @@
+{
+  "rule_id": "STRSPC-004",
+  "revision": 1,
+  "body_hash": "blake3:3318e6d2ec17b72dab889def4f04e6e17ee44db434e553e2d8a642d9889d04d2",
+  "promoted_at": "2026-12-16T16:27:35Z",
+  "entity_version": "0.9.0",
+  "skipped": true
+}
