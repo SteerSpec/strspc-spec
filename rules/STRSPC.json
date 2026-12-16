@@ -6,9 +6,9 @@
     "description": "The SteerSpec platform: the rule format (strspc-rules), the enforcement engine (strspc-manager), the CLI, the configuration sync tool and the planned cloud service. Rules here are cross-cutting; each component owns its own realm."
   },
   "rule_set": {
-    "version": "0.8.1",
-    "timestamp": "2026-11-05T07:49:24Z",
-    "hash": "blake3:2607dded0d8cc7fa4c5ec6e0fa2bf5cc48b0ff44f260ad8fa0be8ce5e40dcbaa"
+    "version": "0.9.0",
+    "timestamp": "2026-12-16T16:27:35Z",
+    "hash": "blake3:cb6f047c46f8782a01fb09aab5136347dbd1133ec4c83f34102c227be2b019fe"
   },
   "rules": [
     {
@@ -41,7 +41,7 @@
     {
       "id": "STRSPC-004",
       "revision": 1,
-      "state": "P",
+      "state": "I",
       "body": "Every realm-owning repository's CI MUST validate its realm and the lifecycle of its rules on each pull request.",
       "added_by": "github:pleberre",
       "added_at": "2026-10-19",
