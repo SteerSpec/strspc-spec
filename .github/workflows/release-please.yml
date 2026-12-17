@@ -33,7 +33,7 @@ jobs:
           permission-pull-requests: write
 
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7  # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a  # v5.0.2
         with:
           # Not GITHUB_TOKEN: its PRs get no CI. Not a PAT either: PAT commits are
           # unsigned.
@@ -197,7 +197,7 @@ jobs:
           zip -r "strspc-spec-${TAG#v}.zip" rules/ LICENSE NOTICE
 
       - name: Attach archives to the release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5  # v3.0.6
         with:
           tag_name: ${{ needs.release-please.outputs.tag_name }}
           fail_on_unmatched_files: true
@@ -216,7 +216,7 @@ jobs:
       contents: read
     # Pinned to a commit, not @v1: this job hands the workflow the App private
     # key, and a tag can be moved.
-    uses: SteerSpec/.github/.github/workflows/sync-back.yml@b19a02f0811ec833b80e03d777484e5bd024adc1  # v1.7.1
+    uses: SteerSpec/.github/.github/workflows/sync-back.yml@38e6b8653840ae68916cb304f822053879a0a374  # v1.9.0
     with:
       sha: ${{ needs.release-please.outputs.sha }}
     secrets:
